@@ -2,4 +2,6 @@
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/api/ConcertController.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/api/ConcertResponse.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/api/CreateConcertRequest.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/api/GlobalExceptionHandler.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/service/ConcertNotFoundException.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/service/ConcertService.java
