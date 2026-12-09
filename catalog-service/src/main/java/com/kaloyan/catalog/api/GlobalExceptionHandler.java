@@ -1,5 +1,7 @@
 package com.kaloyan.catalog.api;
 
+import com.kaloyan.catalog.service.ConcertNotFoundException;
+import com.kaloyan.catalog.service.VenueNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -13,6 +15,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
+
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex){
         Map<String,String> errors = new LinkedHashMap<>();
         for(FieldError fieldError : ex.getBindingResult().getFieldErrors()){
@@ -26,5 +29,20 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-
+    @ExceptionHandler(VenueNotFoundException.class)
+    public ProblemDetail handleVenueNotFound(VenueNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, "Venue not found"
+        );
+        problem.setTitle("Venue not found");
+        return problem;
+    }
+    @ExceptionHandler(ConcertNotFoundException.class)
+    public ProblemDetail handleConcertNotFound(ConcertNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, "Concert not found"
+        );
+        problem.setTitle("Concert not found");
+        return problem;
+    }
 }
