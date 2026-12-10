@@ -1,4 +1,4 @@
-package com.kaloyan.catalog.api;
+package com.kaloyan.catalog.venue.dto;
 
 public record VenueResponse(
         Long id,

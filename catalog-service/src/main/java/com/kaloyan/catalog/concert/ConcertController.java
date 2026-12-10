@@ -1,7 +1,8 @@
-package com.kaloyan.catalog.api;
+package com.kaloyan.catalog.concert;
 
-import com.kaloyan.catalog.service.ConcertNotFoundException;
-import com.kaloyan.catalog.service.ConcertService;
+import com.kaloyan.catalog.concert.dto.ConcertResponse;
+import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

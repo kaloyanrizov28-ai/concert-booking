@@ -1,8 +1,8 @@
-package com.kaloyan.catalog.service;
+package com.kaloyan.catalog.concert;
 import java.util.*;
 
-import com.kaloyan.catalog.api.ConcertResponse;
-import com.kaloyan.catalog.api.CreateConcertRequest;
+import com.kaloyan.catalog.concert.dto.ConcertResponse;
+import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
 
 import org.springframework.stereotype.Service;
 

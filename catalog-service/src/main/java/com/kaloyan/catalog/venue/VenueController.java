@@ -1,7 +1,8 @@
-package com.kaloyan.catalog.api;
+package com.kaloyan.catalog.venue;
 
-import com.kaloyan.catalog.service.VenueNotFoundException;
-import com.kaloyan.catalog.service.VenueService;
+import com.kaloyan.catalog.venue.dto.CreateVenueRequest;
+import com.kaloyan.catalog.venue.dto.VenueResponse;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;

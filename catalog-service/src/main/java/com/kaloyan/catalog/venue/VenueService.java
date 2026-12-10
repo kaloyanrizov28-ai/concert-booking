@@ -1,7 +1,7 @@
-package com.kaloyan.catalog.service;
+package com.kaloyan.catalog.venue;
 
-import com.kaloyan.catalog.api.CreateVenueRequest;
-import com.kaloyan.catalog.api.VenueResponse;
+import com.kaloyan.catalog.venue.dto.CreateVenueRequest;
+import com.kaloyan.catalog.venue.dto.VenueResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

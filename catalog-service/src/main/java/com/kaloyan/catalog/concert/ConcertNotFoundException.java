@@ -1,4 +1,4 @@
-package com.kaloyan.catalog.service;
+package com.kaloyan.catalog.concert;
 
 public class ConcertNotFoundException extends RuntimeException {
     public ConcertNotFoundException(Long id){

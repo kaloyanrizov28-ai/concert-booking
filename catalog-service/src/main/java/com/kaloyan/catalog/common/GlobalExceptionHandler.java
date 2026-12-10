@@ -1,7 +1,7 @@
-package com.kaloyan.catalog.api;
+package com.kaloyan.catalog.common;
 
-import com.kaloyan.catalog.service.ConcertNotFoundException;
-import com.kaloyan.catalog.service.VenueNotFoundException;
+import com.kaloyan.catalog.concert.ConcertNotFoundException;
+import com.kaloyan.catalog.venue.VenueNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;

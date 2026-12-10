@@ -1,4 +1,4 @@
-package com.kaloyan.catalog.api;
+package com.kaloyan.catalog.concert.dto;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
