@@ -5,8 +5,10 @@
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertService.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/dto/ConcertResponse.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/dto/CreateConcertRequest.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/Venue.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueController.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueNotFoundException.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueRepository.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueService.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/dto/CreateVenueRequest.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/dto/VenueResponse.java

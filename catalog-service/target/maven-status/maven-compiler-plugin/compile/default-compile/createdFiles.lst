@@ -4,8 +4,10 @@ com/kaloyan/catalog/concert/ConcertService.class
 com/kaloyan/catalog/venue/VenueService.class
 com/kaloyan/catalog/venue/VenueNotFoundException.class
 com/kaloyan/catalog/venue/dto/CreateVenueRequest.class
+com/kaloyan/catalog/venue/Venue.class
 com/kaloyan/catalog/concert/dto/ConcertResponse.class
 com/kaloyan/catalog/concert/ConcertNotFoundException.class
 com/kaloyan/catalog/venue/VenueController.class
+com/kaloyan/catalog/venue/VenueRepository.class
 com/kaloyan/catalog/concert/ConcertController.class
 com/kaloyan/catalog/venue/dto/VenueResponse.class
