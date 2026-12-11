@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(VenueNotFoundException.class)
     public ProblemDetail handleVenueNotFound(VenueNotFoundException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, "Venue not found"
+                HttpStatus.NOT_FOUND, ex.getMessage()
         );
         problem.setTitle("Venue not found");
         return problem;
