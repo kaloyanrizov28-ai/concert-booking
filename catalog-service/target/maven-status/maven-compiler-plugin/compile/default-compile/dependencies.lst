@@ -79,6 +79,7 @@ classpath:/home/kaloyan-rizov/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-a
 classpath:/home/kaloyan-rizov/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar	67380:1757591654000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/spring-core/7.1.0/spring-core-7.1.0.jar	2076285:1795096516000
 classpath:/home/kaloyan-rizov/.m2/repository/commons-logging/commons-logging/1.4.0/commons-logging-1.4.0.jar	75828:1781210967000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-web-server/4.2.0/spring-boot-web-server-4.2.0.jar	185845:1795110962000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-ui/3.2.1/springdoc-openapi-starter-webmvc-ui-3.2.1.jar	24729:1795202100000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-api/3.2.1/springdoc-openapi-starter-webmvc-api-3.2.1.jar	47900:1795202100000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springdoc/springdoc-openapi-starter-common/3.2.1/springdoc-openapi-starter-common-3.2.1.jar	623325:1795202100000
@@ -88,6 +89,5 @@ classpath:/home/kaloyan-rizov/.m2/repository/io/swagger/core/v3/swagger-models/3
 classpath:/home/kaloyan-rizov/.m2/repository/tools/jackson/dataformat/jackson-dataformat-yaml/3.1.8/jackson-dataformat-yaml-3.1.8.jar	64564:1792283756000
 classpath:/home/kaloyan-rizov/.m2/repository/org/snakeyaml/snakeyaml-engine/3.0.1/snakeyaml-engine-3.0.1.jar	299438:1763066262000
 classpath:/home/kaloyan-rizov/.m2/repository/org/apache/commons/commons-lang3/3.21.0/commons-lang3-3.21.0.jar	749083:1790366466000
-classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-web-server/4.2.0/spring-boot-web-server-4.2.0.jar	185845:1795110962000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/swagger-ui/5.35.1/swagger-ui-5.35.1.jar	1268024:1795097140000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/webjars-locator-lite/1.1.5/webjars-locator-lite-1.1.5.jar	8879:1789762874000

@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConcertNotFoundException.class)
     public ProblemDetail handleConcertNotFound(ConcertNotFoundException ex){
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, "Concert not found"
+                HttpStatus.NOT_FOUND, ex.getMessage()
         );
         problem.setTitle("Concert not found");
         return problem;

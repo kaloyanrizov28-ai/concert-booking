@@ -64,7 +64,7 @@ class VenueControllerTest {
     }
 
     @Test
-    void getAllVenues_notExistingVenue_returns404() throws Exception {
+    void getAllVenues_notExistingVenue_returns200() throws Exception {
         when(venueService.getAllVenues()).thenReturn(List.of());
         mockMvc.perform(get("/venues"))
                 .andExpect(status().isOk())

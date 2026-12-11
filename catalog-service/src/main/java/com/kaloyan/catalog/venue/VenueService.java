@@ -27,7 +27,7 @@ public class VenueService {
 
     public static VenueResponse createVenue(CreateVenueRequest request) {
         Long venueId = nextVenueId.getAndIncrement();
-        Integer totalSeats = request.rows() * request.rows();
+        Integer totalSeats = request.rows() * request.seatsPerRow();
         VenueResponse createdVenue = new VenueResponse(
                 venueId,
                 request.name(),
