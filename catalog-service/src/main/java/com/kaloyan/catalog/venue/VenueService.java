@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class VenueService {
 
-    private final Map<Long, VenueResponse> venues = new ConcurrentHashMap<>();
-    private final AtomicLong nextVenueId = new AtomicLong(0);
+    private static final Map<Long, VenueResponse> venues = new ConcurrentHashMap<>();
+    private static final AtomicLong nextVenueId = new AtomicLong(0);
 
     public List<VenueResponse> getAllVenues() {
         return new ArrayList<>(venues.values());
@@ -25,7 +25,7 @@ public class VenueService {
     }
 
 
-    public VenueResponse createVenue(CreateVenueRequest request) {
+    public static VenueResponse createVenue(CreateVenueRequest request) {
         Long venueId = nextVenueId.getAndIncrement();
         Integer totalSeats = request.rows() * request.rows();
         VenueResponse createdVenue = new VenueResponse(
