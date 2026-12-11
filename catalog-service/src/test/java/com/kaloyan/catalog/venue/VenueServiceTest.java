@@ -11,7 +11,7 @@ class VenueServiceTest {
     @Test
     void createVenue_calculatesAllSeats() {
         CreateVenueRequest createVenueRequest = new CreateVenueRequest("Arena Sofia", "Sofia", 20, 30);
-        VenueResponse created = VenueService.createVenue(createVenueRequest);
+        VenueResponse created = venueService.createVenue(createVenueRequest);
 
         assertThat(created.totalSeats()).isEqualTo(600);
 
@@ -19,8 +19,8 @@ class VenueServiceTest {
 
     @Test
     void createVenue_assignsIncreasingIds() {
-        VenueResponse first = VenueService.createVenue(new CreateVenueRequest("Arena Sofia", "Sofia", 20, 30));
-        VenueResponse second = VenueService.createVenue(new CreateVenueRequest("Arena Sofia 2", "Sofia", 20, 30));
+        VenueResponse first = venueService.createVenue(new CreateVenueRequest("Arena Sofia", "Sofia", 20, 30));
+        VenueResponse second = venueService.createVenue(new CreateVenueRequest("Arena Sofia 2", "Sofia", 20, 30));
 
         assertThat(second.id()).isEqualTo(first.id() + 1);
     }
