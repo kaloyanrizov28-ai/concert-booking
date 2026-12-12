@@ -2,17 +2,20 @@ package com.kaloyan.catalog.concert;
 
 import com.kaloyan.catalog.concert.dto.ConcertResponse;
 import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
+import com.kaloyan.catalog.concert.dto.SeatResponse;
 import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -28,12 +31,19 @@ import static org.mockito.Mockito.when;
 class ConcertServiceTest {
 
     private static final LocalDate DATE = LocalDate.of(2027, 7, 15);
+    private static final BigDecimal PRICE = new BigDecimal("50.00");
 
     @Mock
     private ConcertRepository concertRepository;
 
     @Mock
     private VenueRepository venueRepository;
+
+    @Mock
+    private SeatRepository seatRepository;
+
+    @Captor
+    private ArgumentCaptor<List<Seat>> seatsCaptor;
 
     @InjectMocks
     private ConcertService concertService;
@@ -62,7 +72,7 @@ class ConcertServiceTest {
         });
 
         ConcertResponse created = concertService.create(
-                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L));
+                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L, PRICE));
 
         assertThat(created.id()).isEqualTo(1L);
         assertThat(created.name()).isEqualTo("Hills of Rock");
@@ -82,7 +92,7 @@ class ConcertServiceTest {
             return toSave;
         });
 
-        concertService.create(new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L));
+        concertService.create(new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L, PRICE));
 
         ArgumentCaptor<Concert> captor = ArgumentCaptor.forClass(Concert.class);
         verify(concertRepository).save(captor.capture());
@@ -98,7 +108,7 @@ class ConcertServiceTest {
         when(venueRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> concertService.create(
-                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 99L)))
+                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 99L, PRICE)))
                 .isInstanceOf(VenueNotFoundException.class)
                 .hasMessage("Venue with id 99 not found");
 
@@ -148,5 +158,66 @@ class ConcertServiceTest {
         when(concertRepository.findAllWithVenue()).thenReturn(List.of());
 
         assertThat(concertService.findAll()).isEmpty();
+    }
+
+    // ---------- seats ----------
+
+    @Test
+    void create_generatesOneSeatPerPositionInVenue() {
+        // venueWithId creates a venue with 20 rows x 30 seats = 600 seats
+        when(venueRepository.findById(5L)).thenReturn(Optional.of(venueWithId(5L, "Arena Sofia")));
+        when(concertRepository.save(any(Concert.class))).thenAnswer(invocation -> {
+            Concert toSave = invocation.getArgument(0);
+            ReflectionTestUtils.setField(toSave, "id", 1L);
+            return toSave;
+        });
+
+        concertService.create(new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L, PRICE));
+
+        verify(seatRepository).saveAll(seatsCaptor.capture());
+        List<Seat> seats = seatsCaptor.getValue();
+        assertThat(seats).hasSize(600);
+        assertThat(seats.get(0).getRow()).isEqualTo(1);
+        assertThat(seats.get(0).getNumber()).isEqualTo(1);
+        assertThat(seats.get(599).getRow()).isEqualTo(20);
+        assertThat(seats.get(599).getNumber()).isEqualTo(30);
+        assertThat(seats).allMatch(seat -> seat.getPrice().equals(PRICE));
+    }
+
+    @Test
+    void create_unknownVenue_savesNoSeats() {
+        when(venueRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> concertService.create(
+                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 99L, PRICE)))
+                .isInstanceOf(VenueNotFoundException.class);
+
+        verify(seatRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void findAllSeatsByConcertId_existingConcert_returnsSeats() {
+        Concert concert = concertWithId(1L, "Hills of Rock", "Metallica", venueWithId(5L, "Arena Sofia"));
+        when(concertRepository.existsById(1L)).thenReturn(true);
+        when(seatRepository.findByConcertIdOrderByRowNumberAsc(1L)).thenReturn(List.of(
+                new Seat(concert, 1, 1, PRICE),
+                new Seat(concert, 1, 2, PRICE)
+        ));
+
+        List<SeatResponse> seats = concertService.findAllSeatsByConcertId(1L);
+
+        assertThat(seats).hasSize(2);
+        assertThat(seats.get(0).row()).isEqualTo(1);
+        assertThat(seats.get(1).seatNumber()).isEqualTo(2);
+        assertThat(seats.get(0).price()).isEqualTo(PRICE);
+    }
+
+    @Test
+    void findAllSeatsByConcertId_unknownConcert_throws() {
+        when(concertRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> concertService.findAllSeatsByConcertId(99L))
+                .isInstanceOf(ConcertNotFoundException.class)
+                .hasMessage("Concert 99 not found");
     }
 }

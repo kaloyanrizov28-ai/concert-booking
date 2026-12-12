@@ -5,8 +5,11 @@
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertNotFoundException.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertRepository.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertService.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/Seat.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/SeatRepository.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/dto/ConcertResponse.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/dto/CreateConcertRequest.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/dto/SeatResponse.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/Venue.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueController.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/venue/VenueNotFoundException.java

@@ -2,7 +2,7 @@ package com.kaloyan.catalog.concert;
 
 import com.kaloyan.catalog.concert.dto.ConcertResponse;
 import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
-
+import com.kaloyan.catalog.concert.dto.SeatResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,5 +35,10 @@ public class ConcertController {
     public ResponseEntity<ConcertResponse> create(@Valid @RequestBody CreateConcertRequest createConcertRequest){
         ConcertResponse created =  concertService.create(createConcertRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/{id}/seats")
+    public List<SeatResponse> getSeats(@PathVariable Long id){
+        return concertService.findAllSeatsByConcertId(id);
     }
 }

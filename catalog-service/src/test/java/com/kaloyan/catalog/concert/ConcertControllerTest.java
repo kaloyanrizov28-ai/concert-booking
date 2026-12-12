@@ -71,7 +71,7 @@ class ConcertControllerTest {
         ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15), 5L, "Arena Sofia");
         when(concertService.create(any())).thenReturn(concertResponse);
         String body = """
-        {"name": "Hills of Rock", "artist": "Metallica", "date": "2027-07-15", "venueId": 5}
+        {"name": "Hills of Rock", "artist": "Metallica", "date": "2027-07-15", "venueId": 5, "ticketPrice": 50.00}
         """;
 
         mockMvc.perform(post("/concerts")
@@ -89,7 +89,7 @@ class ConcertControllerTest {
     @Test
     void createConcert_missingName_Returns400() throws Exception {
         String body = """
-        {"artist": "Metallica", "date": "2027-07-15", "venueId": 5}
+        {"artist": "Metallica", "date": "2027-07-15", "venueId": 5, "ticketPrice": 50.00}
         """;
 
         mockMvc.perform(post("/concerts")
@@ -104,7 +104,7 @@ class ConcertControllerTest {
     @Test
     void createConcert_pastDate_Returns400() throws Exception {
         String body = """
-        {"name": "Hills of Rock", "artist": "Metallica", "date": "2020-01-01", "venueId": 5}
+        {"name": "Hills of Rock", "artist": "Metallica", "date": "2020-01-01", "venueId": 5, "ticketPrice": 50.00}
         """;
 
         mockMvc.perform(post("/concerts")

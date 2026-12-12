@@ -1,10 +1,8 @@
 package com.kaloyan.catalog.concert.dto;
 
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record CreateConcertRequest(
@@ -21,5 +19,10 @@ public record CreateConcertRequest(
         LocalDate date,
 
         @NotNull(message = "Venue is required")
-        Long venueId
+        Long venueId,
+
+        @NotNull(message = "Ticket price is required")
+        @DecimalMin(value = "0.01", message = "Ticket price must be positive")
+        @Digits(integer = 8, fraction = 2, message = "Ticket price can have at most 2 decimals")
+        BigDecimal ticketPrice
 ) {}

@@ -3,6 +3,7 @@ import java.util.*;
 
 import com.kaloyan.catalog.concert.dto.ConcertResponse;
 import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
+import com.kaloyan.catalog.concert.dto.SeatResponse;
 import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
@@ -18,10 +19,12 @@ public class ConcertService {
 
     private final ConcertRepository concertRepository;
     private final  VenueRepository venueRepository;
+    private final SeatRepository seatRepository;
 
-    public ConcertService(ConcertRepository concertRepository, VenueRepository venueRepository) {
+    public ConcertService(ConcertRepository concertRepository, VenueRepository venueRepository, SeatRepository seatRepository) {
         this.concertRepository = concertRepository;
         this.venueRepository = venueRepository;
+        this.seatRepository = seatRepository;
     }
 
     @Transactional
@@ -29,8 +32,20 @@ public class ConcertService {
         Venue venue = venueRepository.findById(request.venueId())
                 .orElseThrow(() -> new VenueNotFoundException(request.venueId()));
 
-        Concert concert = new Concert(request.name(), request.artist(), request.date(), venue);
-        return (toResponse(concertRepository.save(concert)));
+        Concert concert = concertRepository.save(new Concert(request.name(), request.artist(), request.date(), venue));
+
+        List<Seat> seats = new ArrayList<>();
+
+        for(int row = 1; row <= venue.getRowCount(); row++ ){
+            for(int number = 1; number <= venue.getSeatsPerRow(); number++ ){
+                seats.add(new Seat(concert,row,number,request.ticketPrice()));
+            }
+        }
+
+        seatRepository.saveAll(seats);
+
+
+        return (toResponse(concert));
     }
 
     @Transactional
@@ -43,6 +58,14 @@ public class ConcertService {
         return concertRepository.findAllWithVenue().stream().map(this::toResponse).toList();
     }
 
+    @Transactional
+    public List<SeatResponse> findAllSeatsByConcertId(Long concertId){
+        if(!concertRepository.existsById(concertId)){
+            throw new ConcertNotFoundException(concertId);
+        }
+        return seatRepository.findByConcertIdOrderByRowNumberAsc(concertId).stream()
+                .map(seat -> new SeatResponse(seat.getId(),seat.getRow(),seat.getNumber(),seat.getPrice())).toList();
+    }
 
     private ConcertResponse toResponse(Concert concert) {
         return new ConcertResponse(
