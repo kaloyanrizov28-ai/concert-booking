@@ -15,7 +15,17 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
-
+  postgres-booking:
+    image: postgres:17
+    container_name: postgres-booking
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+    ports:
+      - "5434:5432"
+    volumes:
+      - booking-data:/var/lib/postgresql/data
   kafka:
     image: apache/kafka:4.3.2
     container_name: kafka
@@ -50,3 +60,4 @@ services:
         - kafka
 volumes:
   catalog-data:
+  booking-data:
