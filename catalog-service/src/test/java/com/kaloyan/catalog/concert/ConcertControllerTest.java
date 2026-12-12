@@ -30,7 +30,7 @@ class ConcertControllerTest {
 
     @Test
     void getConcertById_Returns200() throws Exception {
-        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15));
+        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15), 5L, "Arena Sofia");
         when(concertService.findById(1L)).thenReturn(Optional.of(concertResponse));
 
         mockMvc.perform(get("/concerts/1"))
@@ -50,7 +50,7 @@ class ConcertControllerTest {
 
     @Test
     void getAllConcertsWithAConcert_Returns200() throws Exception {
-        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15));
+        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15), 5L, "Arena Sofia");
         when(concertService.findAll()).thenReturn(List.of(concertResponse));
 
         mockMvc.perform(get("/concerts"))
@@ -68,10 +68,10 @@ class ConcertControllerTest {
 
     @Test
     void createConcert_validRequest_Returns201() throws Exception {
-        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15));
+        ConcertResponse concertResponse = new ConcertResponse(1L,"Hills of Rock","Metallica", LocalDate.of(2027, 7, 15), 5L, "Arena Sofia");
         when(concertService.create(any())).thenReturn(concertResponse);
         String body = """
-        {"name": "Hills of Rock", "artist": "Metallica", "date": "2027-07-15"}
+        {"name": "Hills of Rock", "artist": "Metallica", "date": "2027-07-15", "venueId": 5}
         """;
 
         mockMvc.perform(post("/concerts")
@@ -89,7 +89,7 @@ class ConcertControllerTest {
     @Test
     void createConcert_missingName_Returns400() throws Exception {
         String body = """
-        {"artist": "Metallica", "date": "2027-07-15"}
+        {"artist": "Metallica", "date": "2027-07-15", "venueId": 5}
         """;
 
         mockMvc.perform(post("/concerts")
@@ -104,14 +104,14 @@ class ConcertControllerTest {
     @Test
     void createConcert_pastDate_Returns400() throws Exception {
         String body = """
-        {"name": "Hills of Rock", "artist": "Metallica", "date": "2020-01-01"}
+        {"name": "Hills of Rock", "artist": "Metallica", "date": "2020-01-01", "venueId": 5}
         """;
 
         mockMvc.perform(post("/concerts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.date").value("Date should be in the future"));
+                .andExpect(jsonPath("$.errors.date").value("Date must be in the future"));
 
         verify(concertService, never()).create(any());
     }

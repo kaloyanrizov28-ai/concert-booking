@@ -3,35 +3,56 @@ import java.util.*;
 
 import com.kaloyan.catalog.concert.dto.ConcertResponse;
 import com.kaloyan.catalog.concert.dto.CreateConcertRequest;
-
+import com.kaloyan.catalog.venue.Venue;
+import com.kaloyan.catalog.venue.VenueNotFoundException;
+import com.kaloyan.catalog.venue.VenueRepository;
+import com.kaloyan.catalog.venue.VenueService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class ConcertService {
-    // we use concurrent because there may be 2 request on the same time and this can brake a plain Map obj.
-    private final Map<Long, ConcertResponse> concerts = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(0);
 
-    public List<ConcertResponse> findAll() {
-        return new ArrayList<>(concerts.values());
+    private final ConcertRepository concertRepository;
+    private final  VenueRepository venueRepository;
+
+    public ConcertService(ConcertRepository concertRepository, VenueRepository venueRepository) {
+        this.concertRepository = concertRepository;
+        this.venueRepository = venueRepository;
     }
-    public Optional<ConcertResponse> findById(Long id) {
-        return Optional.ofNullable(concerts.get(id));
-    }
+
+    @Transactional
     public ConcertResponse create(CreateConcertRequest request) {
-        long id = nextId.getAndIncrement();
+        Venue venue = venueRepository.findById(request.venueId())
+                .orElseThrow(() -> new VenueNotFoundException(request.venueId()));
 
-        ConcertResponse concert = new ConcertResponse(
-                id,
-                request.name(),
-                request.artist(),
-                request.date()
+        Concert concert = new Concert(request.name(), request.artist(), request.date(), venue);
+        return (toResponse(concertRepository.save(concert)));
+    }
+
+    @Transactional
+    public Optional<ConcertResponse>findById(Long id) {
+        return concertRepository.findByIdWithVenue(id).map(this::toResponse);
+    }
+
+    @Transactional
+    public List<ConcertResponse> findAll(){
+        return concertRepository.findAllWithVenue().stream().map(this::toResponse).toList();
+    }
+
+
+    private ConcertResponse toResponse(Concert concert) {
+        return new ConcertResponse(
+                concert.getId(),
+                concert.getName(),
+                concert.getArtist(),
+                concert.getDate(),
+                concert.getVenue().getId(),
+                concert.getVenue().getName()
         );
-        concerts.put(id, concert);
-        return concert;
     }
 
 }
