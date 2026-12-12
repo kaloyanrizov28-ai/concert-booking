@@ -8,6 +8,8 @@ import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
 import com.kaloyan.catalog.venue.VenueService;
+import com.kaloyan.events.ConcertCreated;
+import com.kaloyan.events.SeatInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +20,15 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ConcertService {
 
     private final ConcertRepository concertRepository;
-    private final  VenueRepository venueRepository;
+    private final VenueRepository venueRepository;
     private final SeatRepository seatRepository;
+    private final ConcertEventPublisher concertEventPublisher;
 
-    public ConcertService(ConcertRepository concertRepository, VenueRepository venueRepository, SeatRepository seatRepository) {
+    public ConcertService(ConcertRepository concertRepository, VenueRepository venueRepository, SeatRepository seatRepository, ConcertEventPublisher concertEventPublisher) {
         this.concertRepository = concertRepository;
         this.venueRepository = venueRepository;
         this.seatRepository = seatRepository;
+        this.concertEventPublisher = concertEventPublisher;
     }
 
     @Transactional
@@ -44,6 +48,16 @@ public class ConcertService {
 
         seatRepository.saveAll(seats);
 
+        concertEventPublisher.publish(ConcertCreated.of(
+                concert.getId(),
+                concert.getName(),
+                concert.getArtist(),
+                concert.getDate(),
+                venue.getId(),
+                seats.stream()
+                        .map(seat -> new SeatInfo(seat.getId(),seat.getRow(),seat.getNumber(),seat.getPrice()))
+                        .toList()
+        ));
 
         return (toResponse(concert));
     }
@@ -63,7 +77,7 @@ public class ConcertService {
         if(!concertRepository.existsById(concertId)){
             throw new ConcertNotFoundException(concertId);
         }
-        return seatRepository.findByConcertIdOrderByRowNumberAsc(concertId).stream()
+        return seatRepository.findByConcertIdOrderBySeatRowAscNumberAsc(concertId).stream()
                 .map(seat -> new SeatResponse(seat.getId(),seat.getRow(),seat.getNumber(),seat.getPrice())).toList();
     }
 

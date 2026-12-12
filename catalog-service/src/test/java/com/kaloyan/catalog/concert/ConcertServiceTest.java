@@ -6,6 +6,7 @@ import com.kaloyan.catalog.concert.dto.SeatResponse;
 import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
+import com.kaloyan.events.ConcertCreated;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +42,9 @@ class ConcertServiceTest {
 
     @Mock
     private SeatRepository seatRepository;
+
+    @Mock
+    private ConcertEventPublisher concertEventPublisher;
 
     @Captor
     private ArgumentCaptor<List<Seat>> seatsCaptor;
@@ -199,7 +203,7 @@ class ConcertServiceTest {
     void findAllSeatsByConcertId_existingConcert_returnsSeats() {
         Concert concert = concertWithId(1L, "Hills of Rock", "Metallica", venueWithId(5L, "Arena Sofia"));
         when(concertRepository.existsById(1L)).thenReturn(true);
-        when(seatRepository.findByConcertIdOrderByRowNumberAsc(1L)).thenReturn(List.of(
+        when(seatRepository.findByConcertIdOrderBySeatRowAscNumberAsc(1L)).thenReturn(List.of(
                 new Seat(concert, 1, 1, PRICE),
                 new Seat(concert, 1, 2, PRICE)
         ));
@@ -219,5 +223,41 @@ class ConcertServiceTest {
         assertThatThrownBy(() -> concertService.findAllSeatsByConcertId(99L))
                 .isInstanceOf(ConcertNotFoundException.class)
                 .hasMessage("Concert 99 not found");
+    }
+
+    // ---------- event publishing ----------
+
+    @Test
+    void create_publishesConcertCreatedEvent() {
+        when(venueRepository.findById(5L)).thenReturn(Optional.of(venueWithId(5L, "Arena Sofia")));
+        when(concertRepository.save(any(Concert.class))).thenAnswer(invocation -> {
+            Concert toSave = invocation.getArgument(0);
+            ReflectionTestUtils.setField(toSave, "id", 1L);
+            return toSave;
+        });
+
+        concertService.create(new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 5L, PRICE));
+
+        ArgumentCaptor<ConcertCreated> eventCaptor = ArgumentCaptor.forClass(ConcertCreated.class);
+        verify(concertEventPublisher).publish(eventCaptor.capture());
+        ConcertCreated event = eventCaptor.getValue();
+        assertThat(event.concertId()).isEqualTo(1L);
+        assertThat(event.name()).isEqualTo("Hills of Rock");
+        assertThat(event.artist()).isEqualTo("Metallica");
+        assertThat(event.date()).isEqualTo(DATE);
+        assertThat(event.venueId()).isEqualTo(5L);
+        assertThat(event.seats()).hasSize(600);
+        assertThat(event.eventId()).isNotNull();
+    }
+
+    @Test
+    void create_unknownVenue_doesNotPublishEvent() {
+        when(venueRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> concertService.create(
+                new CreateConcertRequest("Hills of Rock", "Metallica", DATE, 99L, PRICE)))
+                .isInstanceOf(VenueNotFoundException.class);
+
+        verify(concertEventPublisher, never()).publish(any());
     }
 }

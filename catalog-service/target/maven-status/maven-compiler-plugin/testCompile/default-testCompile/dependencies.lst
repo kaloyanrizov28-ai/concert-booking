@@ -1,4 +1,4 @@
-classpath:/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/target/classes	19:f85b8c364cc20c8d8ef29193ba9cd633d6d938efafb043230e94c55781162c1a
+classpath:/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/target/classes	21:16272552a7dc79620a5ee86653b461a512641ca5c2eb5fcf34aefb8088b33a92
 classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-starter-webmvc/4.2.0/spring-boot-starter-webmvc-4.2.0.jar	4747:1795110961000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-starter/4.2.0/spring-boot-starter-4.2.0.jar	4766:1795110961000
 classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.2.0/spring-boot-starter-logging-4.2.0.jar	4741:1795110957000
@@ -133,3 +133,12 @@ classpath:/home/kaloyan-rizov/.m2/repository/org/snakeyaml/snakeyaml-engine/3.0.
 classpath:/home/kaloyan-rizov/.m2/repository/org/apache/commons/commons-lang3/3.21.0/commons-lang3-3.21.0.jar	749083:1790366466000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/swagger-ui/5.35.1/swagger-ui-5.35.1.jar	1268024:1795097140000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/webjars-locator-lite/1.1.5/webjars-locator-lite-1.1.5.jar	8879:1789762874000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-starter-kafka/4.2.0/spring-boot-starter-kafka-4.2.0.jar	4742:1795110957000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-kafka/4.2.0/spring-boot-kafka-4.2.0.jar	102904:1795110948000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/kafka/spring-kafka/4.2.0/spring-kafka-4.2.0.jar	1023824:1795105250000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/spring-messaging/7.1.0/spring-messaging-7.1.0.jar	615374:1795096516000
+classpath:/home/kaloyan-rizov/.m2/repository/org/apache/kafka/kafka-clients/4.4.0/kafka-clients-4.4.0.jar	10925782:1791303703000
+classpath:/home/kaloyan-rizov/.m2/repository/com/github/luben/zstd-jni/1.5.7-17/zstd-jni-1.5.7-17.jar	6323239:1789589919000
+classpath:/home/kaloyan-rizov/.m2/repository/at/yawk/lz4/lz4-java/1.11.2/lz4-java-1.11.2.jar	897831:1786003198000
+classpath:/home/kaloyan-rizov/.m2/repository/org/xerial/snappy/snappy-java/1.1.10.7/snappy-java-1.1.10.7.jar	2338496:1726008442000
+classpath:/home/kaloyan-rizov/IdeaProjects/concert-booking/common-events/target/common-events-0.1.0-SNAPSHOT.jar	4547:1797077572769

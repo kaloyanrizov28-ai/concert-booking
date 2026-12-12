@@ -91,3 +91,9 @@ classpath:/home/kaloyan-rizov/.m2/repository/org/snakeyaml/snakeyaml-engine/3.0.
 classpath:/home/kaloyan-rizov/.m2/repository/org/apache/commons/commons-lang3/3.21.0/commons-lang3-3.21.0.jar	749083:1790366466000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/swagger-ui/5.35.1/swagger-ui-5.35.1.jar	1268024:1795097140000
 classpath:/home/kaloyan-rizov/.m2/repository/org/webjars/webjars-locator-lite/1.1.5/webjars-locator-lite-1.1.5.jar	8879:1789762874000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-starter-kafka/4.2.0/spring-boot-starter-kafka-4.2.0.jar	4742:1795110957000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/boot/spring-boot-kafka/4.2.0/spring-boot-kafka-4.2.0.jar	102904:1795110948000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/kafka/spring-kafka/4.2.0/spring-kafka-4.2.0.jar	1023824:1795105250000
+classpath:/home/kaloyan-rizov/.m2/repository/org/springframework/spring-messaging/7.1.0/spring-messaging-7.1.0.jar	615374:1795096516000
+classpath:/home/kaloyan-rizov/.m2/repository/org/apache/kafka/kafka-clients/4.4.0/kafka-clients-4.4.0.jar	10925782:1791303703000
+classpath:/home/kaloyan-rizov/IdeaProjects/concert-booking/common-events/target/common-events-0.1.0-SNAPSHOT.jar	4547:1797077572769

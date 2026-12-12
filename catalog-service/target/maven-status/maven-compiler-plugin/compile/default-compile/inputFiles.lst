@@ -1,7 +1,9 @@
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/CatalogApplication.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/common/GlobalExceptionHandler.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/common/config/KafkaTopicConfig.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/Concert.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertController.java
+/home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertEventPublisher.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertNotFoundException.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertRepository.java
 /home/kaloyan-rizov/IdeaProjects/concert-booking/catalog-service/src/main/java/com/kaloyan/catalog/concert/ConcertService.java
