@@ -24,3 +24,5 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
         spring.json.trusted.packages: com.kaloyan.events
+booking:
+  hold-duration: 5m

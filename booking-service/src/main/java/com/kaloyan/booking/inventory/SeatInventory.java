@@ -50,6 +50,16 @@ public class SeatInventory {
         return new SeatInventory(seatId, concertId, row, number, price);
     }
 
+    public void hold(Long bookingId) {
+        if(this.status != SeatStatus.AVAILABLE) {
+            throw new SeatAlreadyTakenException(seatId);
+        }
+        this.bookingId = bookingId;
+        this.status = SeatStatus.HELD;
+    }
+
+
+
     public Long getSeatId() { return seatId; }
     public Long getConcertId() { return concertId; }
     public Integer getRow() { return row; }

@@ -1,0 +1,90 @@
+package com.kaloyan.booking.booking;
+
+
+import com.kaloyan.booking.booking.dto.BookingResponse;
+import com.kaloyan.booking.booking.dto.CreateBookingRequest;
+import com.kaloyan.booking.inventory.SeatInventory;
+import com.kaloyan.booking.inventory.SeatInventoryRepository;
+import com.kaloyan.booking.inventory.SeatNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+public class BookingService {
+    private final BookingRepository bookingRepository;
+    private final SeatInventoryRepository seatInventoryRepository;
+    private final Clock clock;
+    private final Duration holdDuration;
+
+
+    public BookingService(
+            BookingRepository bookingRepository,
+            SeatInventoryRepository seatInventoryRepository,
+            Clock clock,
+            @Value("${booking.hold-duration}") Duration holdDuration
+    ){
+        this.bookingRepository = bookingRepository;
+        this.seatInventoryRepository = seatInventoryRepository;
+        this.clock = clock;
+        this.holdDuration = holdDuration;
+    }
+
+
+
+    @Transactional
+    public BookingResponse createBooking(CreateBookingRequest request){
+        Set<Long> requestedIds = new HashSet<>(request.seatIds());
+        List<SeatInventory> seats = seatInventoryRepository.findAllById(requestedIds);
+
+        if (seats.size() != requestedIds.size()) {
+            Set<Long> foundIds = seats.stream().map(SeatInventory::getSeatId).collect(Collectors.toSet());
+            List<Long> missingIds = requestedIds.stream().filter(id -> !foundIds.contains(id)).sorted().toList();
+            throw new SeatNotFoundException(missingIds);
+        }
+
+        BigDecimal totalPrice = seats.stream().map(SeatInventory::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Booking booking = bookingRepository.save(Booking.create(
+                request.ConcertId(),
+                request.customerEmail(),
+                totalPrice,
+                Instant.now(clock),
+                holdDuration
+        ));
+
+
+        seats.forEach(seat -> seat.hold(booking.getId()));
+        return toResponse(booking,seats);
+    }
+
+    @Transactional
+    public BookingResponse getBookingById(Long id){
+        return bookingRepository.findById(id)
+                .map(booking -> toResponse(booking,seatInventoryRepository.findByBookingId(id)))
+                .orElseThrow(() -> new BookingNotFoundException(id));
+    }
+
+
+    private BookingResponse toResponse(Booking booking, List<SeatInventory> seats){
+        return new BookingResponse(
+                booking.getId(),
+                booking.getConcertId(),
+                booking.getCustomerEmail(),
+                booking.getBookingStatus(),
+                booking.getPrice(),
+                booking.getHoldExpiresAt(),
+                seats.stream().map(SeatInventory::getSeatId).sorted().toList()
+        );
+    }
+
+}
