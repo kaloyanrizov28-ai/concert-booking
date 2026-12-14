@@ -7,14 +7,11 @@ import com.kaloyan.catalog.concert.dto.SeatResponse;
 import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
-import com.kaloyan.catalog.venue.VenueService;
 import com.kaloyan.events.ConcertCreated;
 import com.kaloyan.events.SeatInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class ConcertService {

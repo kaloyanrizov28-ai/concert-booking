@@ -1,7 +1,0 @@
-CREATE TABLE venue (
-id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-name        VARCHAR(100) NOT NULL,
-city        VARCHAR(100) NOT NULL,
-row_count   INTEGER     NOT NULL CHECK(row_count BETWEEN 1 AND 100),
-seats_per_row INTEGER   NOT NULL CHECK(seats_per_row BETWEEN 1 AND 100)
-);
