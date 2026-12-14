@@ -6,7 +6,9 @@ import com.kaloyan.booking.booking.dto.CreateBookingRequest;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
+import com.kaloyan.events.BookingRequested;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,18 +27,21 @@ public class BookingService {
     private final SeatInventoryRepository seatInventoryRepository;
     private final Clock clock;
     private final Duration holdDuration;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
 
     public BookingService(
             BookingRepository bookingRepository,
             SeatInventoryRepository seatInventoryRepository,
             Clock clock,
-            @Value("${booking.hold-duration}") Duration holdDuration
+            @Value("${booking.hold-duration}") Duration holdDuration,
+            ApplicationEventPublisher applicationEventPublisher
     ){
         this.bookingRepository = bookingRepository;
         this.seatInventoryRepository = seatInventoryRepository;
         this.clock = clock;
         this.holdDuration = holdDuration;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
 
@@ -64,6 +69,15 @@ public class BookingService {
 
 
         seats.forEach(seat -> seat.hold(booking.getId()));
+
+        applicationEventPublisher.publishEvent(BookingRequested.of( //this is done becouse we need to make sure the event is given to kafka after the commit to the db.
+                booking.getId(),
+                booking.getConcertId(),
+                seats.stream().map(SeatInventory::getSeatId).sorted().toList(),
+                booking.getCustomerEmail(),
+                booking.getPrice()
+        ));
+
         return toResponse(booking,seats);
     }
 

@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -24,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(properties = {
         "spring.kafka.listener.auto-startup=false",
+        "spring.kafka.admin.auto-create=false",
         "booking.hold-duration=5m",
         // keep the scheduled job out of the way; the test drives expiry itself
         "booking.expiry-interval=1h"
@@ -34,6 +37,9 @@ class BookingExpiryIntegrationTest {
     private static final long CONCERT_ID = 1L;
     private static final long SEAT_ID = 42L;
     private static final Duration HOLD = Duration.ofMinutes(5);
+
+    // No broker in tests: BookingEventPublisher sends to this mock instead of Kafka.
+    @MockitoBean private KafkaTemplate<String, Object> kafkaTemplate;
 
     @Autowired private BookingService bookingService;
     @Autowired private BookingRepository bookingRepository;

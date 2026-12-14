@@ -14,6 +14,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -51,6 +52,9 @@ class BookingServiceTest {
 
     private BookingService bookingService;
 
+    @Mock
+    private ApplicationEventPublisher applicationEventPublisher;
+
     @BeforeEach
     void setUp() {
         // Built by hand: Clock and Duration are values, not mocks.
@@ -58,7 +62,9 @@ class BookingServiceTest {
                 bookingRepository,
                 seatInventoryRepository,
                 Clock.fixed(NOW, ZoneOffset.UTC),
-                HOLD
+                HOLD,
+                applicationEventPublisher
+
         );
     }
 
