@@ -1,0 +1,1 @@
+CREATE INDEX idx_booking_status_expires_at ON booking(status,hold_expires_at)

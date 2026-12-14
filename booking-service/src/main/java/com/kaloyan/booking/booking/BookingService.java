@@ -75,6 +75,28 @@ public class BookingService {
     }
 
 
+    @Transactional
+    public List<Long> findOverdueBookingIds(Instant now){
+        return bookingRepository
+                .findTop100ByBookingStatusAndHoldExpiresAtBeforeOrderByHoldExpiresAtAsc(BookingStatus.PENDING, now)
+                .stream()
+                .map(Booking::getId)
+                .toList();
+    }
+
+    @Transactional
+    public void expireBooking(Long id, Instant now){
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
+        if(booking.getBookingStatus() != BookingStatus.PENDING)
+        {
+            return;
+        }
+        booking.expire(now);
+        seatInventoryRepository.findByBookingId(id).forEach(SeatInventory::release);
+    }
+
+
     private BookingResponse toResponse(Booking booking, List<SeatInventory> seats){
         return new BookingResponse(
                 booking.getId(),

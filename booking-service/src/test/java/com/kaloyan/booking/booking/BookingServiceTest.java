@@ -159,4 +159,72 @@ class BookingServiceTest {
                 .isInstanceOf(BookingNotFoundException.class)
                 .hasMessage("Booking 99 not found");
     }
+
+    // --- expiry ---
+
+    private static final Instant AFTER_HOLD = NOW.plus(HOLD).plusSeconds(1);
+
+    @Test
+    void findOverdueBookingIds_returnsIdsOfOverduePendingBookings() {
+        Booking b1 = withId(Booking.create(CONCERT_ID, EMAIL, new BigDecimal("50.00"), NOW, HOLD), 100L);
+        Booking b2 = withId(Booking.create(CONCERT_ID, EMAIL, new BigDecimal("50.00"), NOW, HOLD), 101L);
+        when(bookingRepository.findTop100ByBookingStatusAndHoldExpiresAtBeforeOrderByHoldExpiresAtAsc(
+                BookingStatus.PENDING, AFTER_HOLD)).thenReturn(List.of(b1, b2));
+
+        assertThat(bookingService.findOverdueBookingIds(AFTER_HOLD)).containsExactly(100L, 101L);
+    }
+
+    @Test
+    void expireBooking_overduePending_marksExpiredAndReleasesSeats() {
+        Booking booking = withId(Booking.create(CONCERT_ID, EMAIL, new BigDecimal("100.00"), NOW, HOLD), 100L);
+        SeatInventory s1 = seat(1L, "50.00");
+        SeatInventory s2 = seat(2L, "50.00");
+        s1.hold(100L);
+        s2.hold(100L);
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+        when(seatInventoryRepository.findByBookingId(100L)).thenReturn(List.of(s1, s2));
+
+        bookingService.expireBooking(100L, AFTER_HOLD);
+
+        assertThat(booking.getBookingStatus()).isEqualTo(BookingStatus.EXPIRED);
+        assertThat(s1.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
+        assertThat(s1.getBookingId()).isNull();
+        assertThat(s2.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
+        assertThat(s2.getBookingId()).isNull();
+    }
+
+    @Test
+    void expireBooking_holdNotOverYet_throwsAndKeepsSeatsHeld() {
+        Booking booking = withId(Booking.create(CONCERT_ID, EMAIL, new BigDecimal("50.00"), NOW, HOLD), 100L);
+        SeatInventory s1 = seat(1L, "50.00");
+        s1.hold(100L);
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+
+        assertThatThrownBy(() -> bookingService.expireBooking(100L, NOW.plusSeconds(60)))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(booking.getBookingStatus()).isEqualTo(BookingStatus.PENDING);
+        assertThat(s1.getStatus()).isEqualTo(SeatStatus.HELD);
+        verify(seatInventoryRepository, never()).findByBookingId(any());
+    }
+
+    @Test
+    void expireBooking_alreadyNotPending_doesNothing() {
+        Booking booking = withId(Booking.create(CONCERT_ID, EMAIL, new BigDecimal("50.00"), NOW, HOLD), 100L);
+        ReflectionTestUtils.setField(booking, "bookingStatus", BookingStatus.CONFIRMED);
+        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+
+        bookingService.expireBooking(100L, AFTER_HOLD);
+
+        assertThat(booking.getBookingStatus()).isEqualTo(BookingStatus.CONFIRMED);
+        verify(seatInventoryRepository, never()).findByBookingId(any());
+    }
+
+    @Test
+    void expireBooking_missing_throwsBookingNotFound() {
+        when(bookingRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookingService.expireBooking(99L, AFTER_HOLD))
+                .isInstanceOf(BookingNotFoundException.class);
+    }
 }

@@ -58,6 +58,14 @@ public class SeatInventory {
         this.status = SeatStatus.HELD;
     }
 
+    public void release() {
+        if(this.status != SeatStatus.HELD) {
+            throw new IllegalStateException("Cannot release seat that is not held");
+        }
+        this.status = SeatStatus.AVAILABLE;
+        this.bookingId = null;
+    }
+
 
 
     public Long getSeatId() { return seatId; }

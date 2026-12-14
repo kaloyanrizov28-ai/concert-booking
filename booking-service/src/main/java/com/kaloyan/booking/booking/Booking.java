@@ -45,6 +45,20 @@ public class Booking {
         return new Booking(concertId,customerEmail,price,now, now.plus(duration));
     }
 
+    public boolean isExpired(Instant now) {
+        return now.isAfter(holdExpiresAt);
+    }
+
+    public void expire(Instant now) {
+        if(bookingStatus != BookingStatus.PENDING ) {
+            throw new IllegalStateException("Only PENDING Bookings can be expired");
+        }
+        if(!isExpired(now)) {
+            throw new IllegalStateException("Booking is not expired");
+        }
+        this.bookingStatus = BookingStatus.EXPIRED;
+    }
+
     public long getId() {
         return id;
     }
