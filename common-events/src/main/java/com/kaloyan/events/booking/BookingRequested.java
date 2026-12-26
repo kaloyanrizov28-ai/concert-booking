@@ -1,4 +1,4 @@
-package com.kaloyan.events;
+package com.kaloyan.events.booking;
 
 import java.math.BigDecimal;
 import java.time.Instant;

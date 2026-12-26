@@ -1,4 +1,4 @@
-package com.kaloyan.events;
+package com.kaloyan.events.catalog;
 
 import java.time.Instant;
 import java.time.LocalDate;

@@ -1,4 +1,4 @@
-package com.kaloyan.events;
+package com.kaloyan.events.payment;
 
 import java.time.Instant;
 import java.util.UUID;

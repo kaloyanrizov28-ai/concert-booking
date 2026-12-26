@@ -1,7 +1,7 @@
 package com.kaloyan.booking.booking;
 
 
-import com.kaloyan.events.BookingRequested;
+import com.kaloyan.events.booking.BookingRequested;
 import com.kaloyan.events.Topics;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;

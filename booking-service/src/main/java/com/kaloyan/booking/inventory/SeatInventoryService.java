@@ -1,6 +1,6 @@
 package com.kaloyan.booking.inventory;
 
-import com.kaloyan.events.ConcertCreated;
+import com.kaloyan.events.catalog.ConcertCreated;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

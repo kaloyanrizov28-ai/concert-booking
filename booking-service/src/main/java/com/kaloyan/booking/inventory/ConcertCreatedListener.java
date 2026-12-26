@@ -1,6 +1,6 @@
 package com.kaloyan.booking.inventory;
 
-import com.kaloyan.events.ConcertCreated;
+import com.kaloyan.events.catalog.ConcertCreated;
 import com.kaloyan.events.Topics;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

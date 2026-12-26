@@ -1,8 +1,8 @@
 package payment;
 
-import com.kaloyan.events.BookingRequested;
-import com.kaloyan.events.PaymentFailed;
-import com.kaloyan.events.PaymentSucceeded;
+import com.kaloyan.events.booking.BookingRequested;
+import com.kaloyan.events.payment.PaymentFailed;
+import com.kaloyan.events.payment.PaymentSucceeded;
 import com.kaloyan.events.Topics;
 import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;

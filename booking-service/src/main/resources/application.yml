@@ -26,7 +26,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
-        spring.json.trusted.packages: com.kaloyan.events
+        spring.json.trusted.packages: "com.kaloyan.events.*"
 booking:
   hold-duration: 5m
   expiry-interval: PT30S

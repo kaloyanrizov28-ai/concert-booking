@@ -6,7 +6,7 @@ import com.kaloyan.catalog.concert.dto.SeatResponse;
 import com.kaloyan.catalog.venue.Venue;
 import com.kaloyan.catalog.venue.VenueNotFoundException;
 import com.kaloyan.catalog.venue.VenueRepository;
-import com.kaloyan.events.ConcertCreated;
+import com.kaloyan.events.catalog.ConcertCreated;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

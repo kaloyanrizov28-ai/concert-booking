@@ -6,7 +6,7 @@ import com.kaloyan.booking.booking.dto.CreateBookingRequest;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
-import com.kaloyan.events.BookingRequested;
+import com.kaloyan.events.booking.BookingRequested;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;

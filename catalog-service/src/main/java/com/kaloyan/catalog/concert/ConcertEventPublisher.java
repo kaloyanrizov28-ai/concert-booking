@@ -1,6 +1,6 @@
 package com.kaloyan.catalog.concert;
 
-import com.kaloyan.events.ConcertCreated;
+import com.kaloyan.events.catalog.ConcertCreated;
 import com.kaloyan.events.Topics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
