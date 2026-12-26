@@ -9,9 +9,9 @@ public record BookingCanceled(
         Long bookingId,
         Long concertId,
         String customerEmail,
-        String reason
+        CancellationReason reason
 ) implements BookingEvent {
-    public static BookingCanceled of(Long bookingId, Long concertId, String customerEmail, String reason) {
+    public static BookingCanceled of(Long bookingId, Long concertId, String customerEmail, CancellationReason reason) {
         return new BookingCanceled(UUID.randomUUID(), Instant.now(),
                 bookingId, concertId, customerEmail, reason);
     }

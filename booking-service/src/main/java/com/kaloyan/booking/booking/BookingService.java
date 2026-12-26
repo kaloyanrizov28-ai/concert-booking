@@ -6,8 +6,11 @@ import com.kaloyan.booking.booking.dto.CreateBookingRequest;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
+import com.kaloyan.events.booking.BookingCanceled;
 import com.kaloyan.events.booking.BookingConfirmed;
 import com.kaloyan.events.booking.BookingRequested;
+import com.kaloyan.events.booking.CancellationReason;
+import com.kaloyan.events.payment.PaymentFailed;
 import com.kaloyan.events.payment.PaymentSucceeded;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -116,11 +119,15 @@ public class BookingService {
     public void handlePaymentSucceeded(PaymentSucceeded paymentSucceeded){
         Booking booking = bookingRepository.findById(paymentSucceeded.bookingId())
                 .orElseThrow(() -> new BookingNotFoundException(paymentSucceeded.bookingId()));
+        if(booking.getBookingStatus() == BookingStatus.EXPIRED){
+            applicationEventPublisher.publishEvent(BookingCanceled.of(booking.getId(), booking.getConcertId(), booking.getCustomerEmail(), CancellationReason.PAID_AFTER_EXPIRY));
+            return;
+        }
         if(booking.getBookingStatus() != BookingStatus.PENDING){
             return;
         }
         booking.confirm();
-        List<SeatInventory> seats = seatInventoryRepository.findByBookingId(paymentSucceeded.bookingId());
+        List<SeatInventory> seats = seatInventoryRepository.findByBookingId(booking.getId());
         seats.forEach(SeatInventory::sell);
         applicationEventPublisher.publishEvent(BookingConfirmed.of(booking.getId(),booking.getConcertId(),seats.stream().map(SeatInventory::getSeatId).toList(),booking.getCustomerEmail(), booking.getPrice()));
     }
