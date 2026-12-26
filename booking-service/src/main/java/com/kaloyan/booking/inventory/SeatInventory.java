@@ -66,7 +66,7 @@ public class SeatInventory {
         this.bookingId = null;
     }
 
-    public void sell(Long bookingId) {
+    public void sell() {
         if(this.status != SeatStatus.AVAILABLE) {
             throw new SeatAlreadyTakenException(seatId);
         }

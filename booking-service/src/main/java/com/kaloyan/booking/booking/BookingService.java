@@ -6,7 +6,9 @@ import com.kaloyan.booking.booking.dto.CreateBookingRequest;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
+import com.kaloyan.events.booking.BookingConfirmed;
 import com.kaloyan.events.booking.BookingRequested;
+import com.kaloyan.events.payment.PaymentSucceeded;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -110,6 +112,18 @@ public class BookingService {
         seatInventoryRepository.findByBookingId(id).forEach(SeatInventory::release);
     }
 
+    @Transactional
+    public void handlePaymentSucceeded(PaymentSucceeded paymentSucceeded){
+        Booking booking = bookingRepository.findById(paymentSucceeded.bookingId())
+                .orElseThrow(() -> new BookingNotFoundException(paymentSucceeded.bookingId()));
+        if(booking.getBookingStatus() != BookingStatus.PENDING){
+            return;
+        }
+        booking.confirm();
+        List<SeatInventory> seats = seatInventoryRepository.findByBookingId(paymentSucceeded.bookingId());
+        seats.forEach(SeatInventory::sell);
+        applicationEventPublisher.publishEvent(BookingConfirmed.of(booking.getId(),booking.getConcertId(),seats.stream().map(SeatInventory::getSeatId).toList(),booking.getCustomerEmail(), booking.getPrice()));
+    }
 
     private BookingResponse toResponse(Booking booking, List<SeatInventory> seats){
         return new BookingResponse(
