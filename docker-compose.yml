@@ -114,6 +114,7 @@ services:
       kafka:
         condition: service_healthy
 
+
 volumes:
   catalog-data:
   booking-data:
