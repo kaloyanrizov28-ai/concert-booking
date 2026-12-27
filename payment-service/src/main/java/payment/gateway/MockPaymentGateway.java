@@ -6,7 +6,9 @@ import org.springframework.stereotype.Component;
 import payment.mock.MockPaymentProperties;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Component
@@ -16,12 +18,20 @@ public class MockPaymentGateway implements PaymentGateway {
 
     private final MockPaymentProperties properties;
 
+    // A real provider stores these on its side; the mock forgets them on restart.
+    private final Map<String, PaymentResult> resultsByKey = new ConcurrentHashMap<>();
+
     public MockPaymentGateway(MockPaymentProperties properties) {
         this.properties = properties;
     }
 
     @Override
-    public PaymentResult payment(Long bookingId, BigDecimal amount) {
+    public PaymentResult charge(Long bookingId, BigDecimal amount, String idempotencyKey) {
+        // Atomic per key: a concurrent call with the same key waits for the first result.
+        return resultsByKey.computeIfAbsent(idempotencyKey, key -> processCharge(bookingId, amount));
+    }
+
+    private PaymentResult processCharge(Long bookingId, BigDecimal amount) {
         simulateProcessingTime(bookingId);
 
         if (ThreadLocalRandom.current().nextDouble() < properties.failureRate()) {

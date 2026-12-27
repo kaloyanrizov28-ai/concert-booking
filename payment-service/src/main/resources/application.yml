@@ -1,6 +1,14 @@
 spring:
   application:
     name: payment-service
+  datasource:
+    url: jdbc:postgresql://localhost:5435/payment
+    username: payment
+    password: payment
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
@@ -16,6 +24,8 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
 
 payment:
+  outbox:
+    poll-publishing-interval: PT0.5S
   mock:
     failure-rate: 0.3
     min-delay: 1s
