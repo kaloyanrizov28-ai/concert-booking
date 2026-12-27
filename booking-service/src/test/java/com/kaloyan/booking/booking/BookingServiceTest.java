@@ -2,6 +2,7 @@ package com.kaloyan.booking.booking;
 
 import com.kaloyan.booking.booking.dto.BookingResponse;
 import com.kaloyan.booking.booking.dto.CreateBookingRequest;
+import com.kaloyan.booking.inbox.ProcessedEventRepository;
 import com.kaloyan.booking.inventory.SeatAlreadyTakenException;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
@@ -47,6 +48,9 @@ class BookingServiceTest {
     @Mock
     private SeatInventoryRepository seatInventoryRepository;
 
+    @Mock
+    private ProcessedEventRepository processedEventRepository;
+
     @Captor
     private ArgumentCaptor<Booking> bookingCaptor;
 
@@ -61,6 +65,7 @@ class BookingServiceTest {
         bookingService = new BookingService(
                 bookingRepository,
                 seatInventoryRepository,
+                processedEventRepository,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 HOLD,
                 applicationEventPublisher

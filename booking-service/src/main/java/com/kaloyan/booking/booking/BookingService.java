@@ -3,6 +3,7 @@ package com.kaloyan.booking.booking;
 
 import com.kaloyan.booking.booking.dto.BookingResponse;
 import com.kaloyan.booking.booking.dto.CreateBookingRequest;
+import com.kaloyan.booking.inbox.ProcessedEventRepository;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +33,7 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final SeatInventoryRepository seatInventoryRepository;
+    private final ProcessedEventRepository processedEventRepository;
     private final Clock clock;
     private final Duration holdDuration;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -39,12 +42,14 @@ public class BookingService {
     public BookingService(
             BookingRepository bookingRepository,
             SeatInventoryRepository seatInventoryRepository,
+            ProcessedEventRepository processedEventRepository,
             Clock clock,
             @Value("${booking.hold-duration}") Duration holdDuration,
             ApplicationEventPublisher applicationEventPublisher
     ){
         this.bookingRepository = bookingRepository;
         this.seatInventoryRepository = seatInventoryRepository;
+        this.processedEventRepository = processedEventRepository;
         this.clock = clock;
         this.holdDuration = holdDuration;
         this.applicationEventPublisher = applicationEventPublisher;
@@ -122,6 +127,9 @@ public class BookingService {
 
     @Transactional
     public void handlePaymentSucceeded(PaymentSucceeded paymentSucceeded){
+        if(isAlreadyProcessed(paymentSucceeded.eventID())){
+            return;
+        }
         Booking booking = bookingRepository.findById(paymentSucceeded.bookingId()).orElse(null);
         if(booking == null){
             log.error("PaymentSucceeded for unknown booking {} (payment {}, eventId={}), skipping",
@@ -147,6 +155,9 @@ public class BookingService {
 
     @Transactional
     public void handlePaymentFailed(PaymentFailed paymentFailed){
+        if(isAlreadyProcessed(paymentFailed.eventId())){
+            return;
+        }
         Booking booking = bookingRepository.findById(paymentFailed.bookingId()).orElse(null);
         if(booking == null){
             log.error("PaymentFailed for unknown booking {} (eventId={}), skipping",
@@ -170,6 +181,15 @@ public class BookingService {
 
         applicationEventPublisher.publishEvent(BookingCanceled.of(booking.getId(),booking.getConcertId(),booking.getCustomerEmail(), CancellationReason.PAYMENT_FAILED));
 
+    }
+
+    // Joins the caller's transaction: if handling fails, the marker is rolled back and the event can be retried.
+    private boolean isAlreadyProcessed(UUID eventId){
+        if(processedEventRepository.insertIfAbsent(eventId, clock.instant()) == 1){
+            return false;
+        }
+        log.info("Skipping already processed event {}", eventId);
+        return true;
     }
 
     private BookingResponse toResponse(Booking booking, List<SeatInventory> seats){
