@@ -1,6 +1,9 @@
 package com.kaloyan.booking.booking;
 
 
+import com.kaloyan.events.booking.BookingCanceled;
+import com.kaloyan.events.booking.BookingConfirmed;
+import com.kaloyan.events.booking.BookingEvent;
 import com.kaloyan.events.booking.BookingRequested;
 import com.kaloyan.events.Topics;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -23,4 +26,10 @@ public class BookingEventPublisher {
 
         kafkaTemplate.send(Topics.BOOKING_EVENTS, key, event);
     }
-}
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onBookingEvent(BookingEvent bookingEvent) {
+    String key = bookingEvent.bookingId().toString();
+    kafkaTemplate.send(Topics.BOOKING_EVENTS, key, bookingEvent);}
+    }
+
