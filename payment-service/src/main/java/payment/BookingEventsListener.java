@@ -28,7 +28,7 @@ public class BookingEventsListener {
             eventPublisher.publish(event.bookingId(), PaymentSucceeded.of(event.bookingId(), event.amount(), result.reference()));
         }
         else {
-            eventPublisher.publish(event.bookingId(), PaymentFailed.of(event.bookingId(), result.reference()));
+            eventPublisher.publish(event.bookingId(), PaymentFailed.of(event.bookingId(), result.failureReason()));
         }
     }
 

@@ -114,6 +114,17 @@ services:
       kafka:
         condition: service_healthy
 
+  payment-service:
+    build:
+      context: .
+      args:
+        SERVICE: payment-service
+    container_name: payment-service
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    depends_on:
+      kafka:
+        condition: service_healthy
 
 volumes:
   catalog-data:

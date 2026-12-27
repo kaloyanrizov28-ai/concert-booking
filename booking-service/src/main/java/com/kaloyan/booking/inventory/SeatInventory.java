@@ -67,7 +67,7 @@ public class SeatInventory {
     }
 
     public void sell() {
-        if(this.status != SeatStatus.AVAILABLE) {
+        if(this.status != SeatStatus.HELD) {
             throw new SeatAlreadyTakenException(seatId);
         }
         this.status = SeatStatus.SOLD;
