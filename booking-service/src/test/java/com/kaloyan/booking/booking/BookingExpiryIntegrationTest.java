@@ -38,7 +38,7 @@ class BookingExpiryIntegrationTest {
     private static final long SEAT_ID = 42L;
     private static final Duration HOLD = Duration.ofMinutes(5);
 
-    // No broker in tests: BookingEventPublisher sends to this mock instead of Kafka.
+    // No broker in tests: OutboxPublisher sends to this mock instead of Kafka.
     @MockitoBean private KafkaTemplate<String, Object> kafkaTemplate;
 
     @Autowired private BookingService bookingService;
