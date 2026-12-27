@@ -6,12 +6,11 @@ import com.kaloyan.booking.booking.dto.CreateBookingRequest;
 import com.kaloyan.booking.inventory.SeatInventory;
 import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
-import com.kaloyan.events.booking.BookingCanceled;
-import com.kaloyan.events.booking.BookingConfirmed;
-import com.kaloyan.events.booking.BookingRequested;
-import com.kaloyan.events.booking.CancellationReason;
+import com.kaloyan.events.booking.*;
 import com.kaloyan.events.payment.PaymentFailed;
 import com.kaloyan.events.payment.PaymentSucceeded;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -28,6 +27,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
+    private static final Logger log = LoggerFactory.getLogger(BookingService.class);
+
     private final BookingRepository bookingRepository;
     private final SeatInventoryRepository seatInventoryRepository;
     private final Clock clock;
@@ -112,24 +113,63 @@ public class BookingService {
             return;
         }
         booking.expire(now);
+
+        applicationEventPublisher.publishEvent(BookingExpired.of(booking.getId(),booking.getConcertId()));
+
         seatInventoryRepository.findByBookingId(id).forEach(SeatInventory::release);
     }
 
+
     @Transactional
     public void handlePaymentSucceeded(PaymentSucceeded paymentSucceeded){
-        Booking booking = bookingRepository.findById(paymentSucceeded.bookingId())
-                .orElseThrow(() -> new BookingNotFoundException(paymentSucceeded.bookingId()));
+        Booking booking = bookingRepository.findById(paymentSucceeded.bookingId()).orElse(null);
+        if(booking == null){
+            log.error("PaymentSucceeded for unknown booking {} (payment {}, eventId={}), skipping",
+                    paymentSucceeded.bookingId(), paymentSucceeded.paymentReference(), paymentSucceeded.eventID());
+            return;
+        }
         if(booking.getBookingStatus() == BookingStatus.EXPIRED){
+            log.warn("Booking {} was paid after its hold expired (payment {}), cancelling; the payment needs a refund",
+                    booking.getId(), paymentSucceeded.paymentReference());
             applicationEventPublisher.publishEvent(BookingCanceled.of(booking.getId(), booking.getConcertId(), booking.getCustomerEmail(), CancellationReason.PAID_AFTER_EXPIRY));
             return;
         }
         if(booking.getBookingStatus() != BookingStatus.PENDING){
+            log.info("Ignoring PaymentSucceeded for booking {}: already {} (eventId={})",
+                    booking.getId(), booking.getBookingStatus(), paymentSucceeded.eventID());
             return;
         }
         booking.confirm();
         List<SeatInventory> seats = seatInventoryRepository.findByBookingId(booking.getId());
         seats.forEach(SeatInventory::sell);
         applicationEventPublisher.publishEvent(BookingConfirmed.of(booking.getId(),booking.getConcertId(),seats.stream().map(SeatInventory::getSeatId).toList(),booking.getCustomerEmail(), booking.getPrice()));
+    }
+
+    @Transactional
+    public void handlePaymentFailed(PaymentFailed paymentFailed){
+        Booking booking = bookingRepository.findById(paymentFailed.bookingId()).orElse(null);
+        if(booking == null){
+            log.error("PaymentFailed for unknown booking {} (eventId={}), skipping",
+                    paymentFailed.bookingId(), paymentFailed.eventId());
+            return;
+        }
+
+        if(booking.getBookingStatus() != BookingStatus.PENDING){
+            log.info("Ignoring PaymentFailed for booking {}: already {} (eventId={})",
+                    booking.getId(), booking.getBookingStatus(), paymentFailed.eventId());
+            return;
+        }
+
+        log.info("Payment failed for booking {} ({}), cancelling and releasing seats",
+                booking.getId(), paymentFailed.reason());
+        booking.cancel();
+
+        List<SeatInventory> seats = seatInventoryRepository.findByBookingId(booking.getId());
+
+        seats.forEach(SeatInventory::release);
+
+        applicationEventPublisher.publishEvent(BookingCanceled.of(booking.getId(),booking.getConcertId(),booking.getCustomerEmail(), CancellationReason.PAYMENT_FAILED));
+
     }
 
     private BookingResponse toResponse(Booking booking, List<SeatInventory> seats){
