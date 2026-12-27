@@ -1,6 +1,5 @@
 package com.kaloyan.booking.outbox;
 
-import com.kaloyan.booking.booking.BookingRepository;
 import com.kaloyan.events.Topics;
 import com.kaloyan.events.booking.BookingEvent;
 import com.kaloyan.events.booking.BookingRequested;
