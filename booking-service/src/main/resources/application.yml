@@ -33,7 +33,12 @@ spring:
         spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
         spring.json.trusted.packages: "com.kaloyan.events.*"
 booking:
+  # With payment.provider=stripe in payment-service this must be LONGER than payment.stripe.session-ttl
+  # (e.g. session-ttl 32m, hold-duration 37m), so that nobody can pay for seats that were already released.
   hold-duration: 5m
+  # Copy of payment.stripe.session-ttl. If set, startup fails when hold-duration is not longer.
+  # 0s = no check, for the mock provider.
+  payment-session-ttl: 0s
   expiry-interval: PT30S
   outbox:
     poll-publishing-interval: PT0.5S

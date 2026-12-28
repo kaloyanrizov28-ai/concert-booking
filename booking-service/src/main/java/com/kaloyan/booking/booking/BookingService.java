@@ -9,6 +9,7 @@ import com.kaloyan.booking.inventory.SeatInventoryRepository;
 import com.kaloyan.booking.inventory.SeatNotFoundException;
 import com.kaloyan.events.booking.*;
 import com.kaloyan.events.payment.PaymentFailed;
+import com.kaloyan.events.payment.PaymentSessionCreated;
 import com.kaloyan.events.payment.PaymentSucceeded;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,6 +184,25 @@ public class BookingService {
 
     }
 
+    @Transactional
+    public void handlePaymentSessionCreated(PaymentSessionCreated sessionCreated){
+        if(isAlreadyProcessed(sessionCreated.eventId())){
+            return;
+        }
+        Booking booking = bookingRepository.findById(sessionCreated.bookingId()).orElse(null);
+        if(booking == null){
+            log.error("PaymentSessionCreated for unknown booking {} (eventId={}), skipping",
+                    sessionCreated.bookingId(), sessionCreated.eventId());
+            return;
+        }
+        if(!booking.getHoldExpiresAt().isAfter(sessionCreated.expiresAt())){
+            log.warn("Booking {} can be paid until {}, but its hold ends at {}. A late payment would need a refund: "
+                            + "booking.hold-duration must be longer than payment.stripe.session-ttl",
+                    booking.getId(), sessionCreated.expiresAt(), booking.getHoldExpiresAt());
+        }
+        booking.openPayment(sessionCreated.checkoutUrl());
+    }
+
     // Joins the caller's transaction: if handling fails, the marker is rolled back and the event can be retried.
     private boolean isAlreadyProcessed(UUID eventId){
         if(processedEventRepository.insertIfAbsent(eventId, clock.instant()) == 1){
@@ -200,7 +220,8 @@ public class BookingService {
                 booking.getBookingStatus(),
                 booking.getPrice(),
                 booking.getHoldExpiresAt(),
-                seats.stream().map(SeatInventory::getSeatId).sorted().toList()
+                seats.stream().map(SeatInventory::getSeatId).sorted().toList(),
+                booking.getPaymentUrl()
         );
     }
 

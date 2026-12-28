@@ -13,6 +13,7 @@ public record BookingResponse(
         BookingStatus status,
         BigDecimal price,
         Instant holdExpiresAt,
-        List<Long> seatIds
+        List<Long> seatIds,
+        String paymentUrl
 ) {
 }

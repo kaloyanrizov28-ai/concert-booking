@@ -38,7 +38,7 @@ class BookingControllerTest {
 
     private static BookingResponse response() {
         return new BookingResponse(100L, 7L, "fan@example.com", BookingStatus.PENDING,
-                new BigDecimal("125.50"), EXPIRES, List.of(1L, 2L));
+                new BigDecimal("125.50"), EXPIRES, List.of(1L, 2L), "https://checkout.stripe.com/c/pay/cs_1");
     }
 
     private static String body(String concertId, String seatIds, String email) {
@@ -146,7 +146,8 @@ class BookingControllerTest {
         mockMvc.perform(get("/booking/100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
-                .andExpect(jsonPath("$.customerEmail").value("fan@example.com"));
+                .andExpect(jsonPath("$.customerEmail").value("fan@example.com"))
+                .andExpect(jsonPath("$.paymentUrl").value("https://checkout.stripe.com/c/pay/cs_1"));
     }
 
     @Test

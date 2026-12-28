@@ -24,6 +24,8 @@ public class Booking {
     private Instant createdAt;
     @Column(nullable = false)
     private Instant holdExpiresAt;
+    @Column(length = 2048)
+    private String paymentUrl;
     @Version
     private Long version;
 
@@ -71,6 +73,9 @@ public class Booking {
         }
         this.bookingStatus = BookingStatus.CANCELLED;
     }
+    public void openPayment(String paymentUrl) {
+        this.paymentUrl = paymentUrl;
+    }
     public long getId() {
         return id;
     }
@@ -88,6 +93,9 @@ public class Booking {
     }
     public Instant getHoldExpiresAt() {
         return holdExpiresAt;
+    }
+    public String getPaymentUrl() {
+        return paymentUrl;
     }
     public BookingStatus getBookingStatus() {
         return bookingStatus;

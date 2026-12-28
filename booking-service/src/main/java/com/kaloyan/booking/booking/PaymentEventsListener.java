@@ -2,6 +2,7 @@ package com.kaloyan.booking.booking;
 
 import com.kaloyan.events.Topics;
 import com.kaloyan.events.payment.PaymentFailed;
+import com.kaloyan.events.payment.PaymentSessionCreated;
 import com.kaloyan.events.payment.PaymentSucceeded;
 import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -25,6 +26,11 @@ public class PaymentEventsListener {
     @KafkaHandler
     public void handlePaymentFailed(PaymentFailed paymentFailed) {
         bookingService.handlePaymentFailed(paymentFailed);
+    }
+
+    @KafkaHandler
+    public void handlePaymentSessionCreated(PaymentSessionCreated paymentSessionCreated) {
+        bookingService.handlePaymentSessionCreated(paymentSessionCreated);
     }
 
     @KafkaHandler(isDefault = true)
