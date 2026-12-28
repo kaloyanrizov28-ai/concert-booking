@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class OutboxPublisher {
-    private static final Logger logger = LoggerFactory.getLogger(OutboxPublisher.class);
+    private static final Logger log = LoggerFactory.getLogger(OutboxPublisher.class);
 
     private final OutboxEventRepository outboxEventRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
@@ -41,11 +41,11 @@ public class OutboxPublisher {
 
                 outboxEventRepository.save(row);
 
-                logger.info("Published {} for booking {} from outbox",
+                log.info("Published {} for booking {} from outbox",
                         event.getClass().getSimpleName(), row.getBookingId());
 
             } catch (Exception e) {
-                logger.warn("Could not publish outbox event {}, will retry: {}", row.getId(), e.getMessage());
+                log.warn("Could not publish outbox event {}, will retry: {}", row.getId(), e.getMessage());
                 break;
             }
         }

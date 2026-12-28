@@ -13,7 +13,7 @@ import java.time.Instant;
 
 @Component
 public class BookingExpiryJob {
-    private static final Logger logger = LoggerFactory.getLogger(BookingExpiryJob.class);
+    private static final Logger log = LoggerFactory.getLogger(BookingExpiryJob.class);
 
     private final BookingService bookingService;
     private final Clock clock;
@@ -30,9 +30,9 @@ public class BookingExpiryJob {
         for(Long bookingId : bookingService.findOverdueBookingIds(now)){
             try {
                 bookingService.expireBooking(bookingId,now);
-                logger.info("Booking has been expired,seats released");
+                log.info("Booking {} has expired, seats released", bookingId);
             } catch (OptimisticLockingFailureException e) {
-                logger.info("Booking has changed concurrently, wil recheck on next job");
+                log.info("Booking {} has changed concurrently, will recheck on the next run", bookingId);
             }
         }
     }
