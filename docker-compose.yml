@@ -1,6 +1,8 @@
+# docker compose up -d                          only databases, Kafka and Kafka UI; run the services from the IDE
+# docker compose --profile apps up -d --build   everything
 services:
   postgres-catalog:
-    image: postgres:17  # posgres image for db in the container
+    image: postgres:17
     container_name: postgres-catalog
     environment:
       POSTGRES_DB: catalog
@@ -11,7 +13,7 @@ services:
     volumes:
       - catalog-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"] #command for cheking if the container is live
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -85,6 +87,7 @@ services:
       depends_on:
         - kafka
   catalog-service:
+    profiles: [apps]
     build:
       context: .
       args:
@@ -94,6 +97,7 @@ services:
       - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-catalog:5432/catalog
+      SPRING_JPA_SHOW_SQL: "false"
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       postgres-catalog:
@@ -102,6 +106,7 @@ services:
         condition: service_healthy
 
   booking-service:
+    profiles: [apps]
     build:
       context: .
       args:
@@ -111,6 +116,10 @@ services:
       - "8082:8082"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-booking:5432/booking
+      SPRING_JPA_SHOW_SQL: "false"
+      BOOKING_HOLD_DURATION: ${BOOKING_HOLD_DURATION:-5m}
+      BOOKING_EXPIRY_INTERVAL: ${BOOKING_EXPIRY_INTERVAL:-PT30S}
+      BOOKING_PAYMENT_SESSION_TTL: ${PAYMENT_SESSION_TTL:-0s}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       postgres-booking:
@@ -119,6 +128,7 @@ services:
         condition: service_healthy
 
   notification-service:
+    profiles: [apps]
     build:
       context: .
       args:
@@ -131,13 +141,22 @@ services:
         condition: service_healthy
 
   payment-service:
+    profiles: [apps]
     build:
       context: .
       args:
         SERVICE: payment-service
     container_name: payment-service
+    ports:
+      - "8083:8083"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-payment:5432/payment
+      SPRING_JPA_SHOW_SQL: "false"
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      PAYMENT_MOCK_FAILURE_RATE: ${PAYMENT_MOCK_FAILURE_RATE:-0.3}
+      PAYMENT_STRIPE_SESSION_TTL: ${PAYMENT_SESSION_TTL:-32m}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       postgres-payment:

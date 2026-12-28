@@ -1,3 +1,17 @@
-target/
-.idea/
+# Build output and IDE files
+**/target/
+**/.idea/
+**/*.iml
+.vscode/
+
+# Not needed to build the services
 .git/
+.github/
+docs/
+*.md
+*.http
+docker-compose.yml
+
+# Local secrets
+.env
+.env.*
