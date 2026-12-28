@@ -1,0 +1,91 @@
+### Walks one booking through the system. Run the requests from top to bottom (IntelliJ HTTP client).
+### Start everything first: docker compose --profile apps up -d --build
+### The longer version, with what to watch in the logs and in Kafka UI, is docs/DEMO.md.
+
+@catalog = http://localhost:8081
+@booking = http://localhost:8082
+
+### 1. Create a venue
+POST {{catalog}}/venues
+Content-Type: application/json
+
+{
+  "name": "Arena Sofia",
+  "city": "Sofia",
+  "rows": 3,
+  "seatsPerRow": 5
+}
+
+> {% client.global.set("venueId", response.body.id); %}
+
+### 2. Create a concert. Catalog publishes ConcertCreated, and Booking adds the seats to its inventory.
+POST {{catalog}}/concerts
+Content-Type: application/json
+
+{
+  "name": "Summer Night",
+  "artist": "The Example Band",
+  "date": "2035-07-01",
+  "venueId": {{venueId}},
+  "ticketPrice": 49.99
+}
+
+> {% client.global.set("concertId", response.body.id); %}
+
+### 3. List the seats and remember the first two
+GET {{catalog}}/concerts/{{concertId}}/seats
+
+> {%
+  client.global.set("seat1", response.body[0].id);
+  client.global.set("seat2", response.body[1].id);
+%}
+
+### 4. Book them. The answer is PENDING: the payment runs in the background.
+### 404 "Seat not found" means Booking has not received the concert yet; try again after a second.
+### To book again, for example for another saga path, start from step 2: these seats are taken now.
+POST {{booking}}/booking
+Content-Type: application/json
+
+{
+  "ConcertId": {{concertId}},
+  "seatIds": [{{seat1}}, {{seat2}}],
+  "customerEmail": "fan@example.com"
+}
+
+> {% client.global.set("bookingId", response.body.id); %}
+
+### 5. Booking status. The mock provider needs 1 to 3 seconds, so repeat it until the status is final.
+GET {{booking}}/booking/{{bookingId}}
+
+### 6. Book the same seats again: 409 while they are held or sold
+POST {{booking}}/booking
+Content-Type: application/json
+
+{
+  "ConcertId": {{concertId}},
+  "seatIds": [{{seat1}}],
+  "customerEmail": "late@example.com"
+}
+
+### ---------------------------------------------------------------------------------------------
+### How to reach each saga path. Run the command in a terminal, then steps 2 to 5 above.
+### By default 30% of the mock payments fail, so either of the first two paths can happen.
+###
+### CONFIRMED - the payment succeeds, the seats are sold
+###   PAYMENT_MOCK_FAILURE_RATE=0 docker compose --profile apps up -d payment-service
+###
+### CANCELLED - the payment fails, the seats are released (BookingCanceled, reason PAYMENT_FAILED)
+###   PAYMENT_MOCK_FAILURE_RATE=1 docker compose --profile apps up -d payment-service
+###
+### EXPIRED - nobody pays in time, the seats are released (BookingExpired)
+###   BOOKING_HOLD_DURATION=10s BOOKING_EXPIRY_INTERVAL=PT5S docker compose --profile apps up -d booking-service
+###   docker compose stop payment-service
+###
+### PAID_AFTER_EXPIRY - continue after EXPIRED: the payment now arrives too late
+###   PAYMENT_MOCK_FAILURE_RATE=0 docker compose --profile apps up -d payment-service
+###   The booking stays EXPIRED, and Booking publishes BookingCanceled with reason PAID_AFTER_EXPIRY.
+###
+### Back to the defaults:
+###   docker compose --profile apps up -d
+###
+### In the IDE, set the same variables in the run configuration of the service.
