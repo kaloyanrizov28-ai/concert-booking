@@ -2,6 +2,7 @@ package payment.gateway;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import payment.mock.MockPaymentProperties;
 
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Component
+@ConditionalOnProperty(name = "payment.provider", havingValue = "mock", matchIfMissing = true)
 public class MockPaymentGateway implements PaymentGateway {
 
     private static final Logger log = LoggerFactory.getLogger(MockPaymentGateway.class);
@@ -26,7 +28,7 @@ public class MockPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public PaymentResult charge(Long bookingId, BigDecimal amount, String idempotencyKey) {
+    public PaymentResult startPayment(Long bookingId, BigDecimal amount, String customerEmail, String idempotencyKey) {
         // Atomic per key: a concurrent call with the same key waits for the first result.
         return resultsByKey.computeIfAbsent(idempotencyKey, key -> processCharge(bookingId, amount));
     }

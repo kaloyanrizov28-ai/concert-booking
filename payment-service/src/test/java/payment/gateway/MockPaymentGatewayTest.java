@@ -11,10 +11,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MockPaymentGatewayTest {
 
     private static final BigDecimal AMOUNT = new BigDecimal("50.00");
+    private static final String EMAIL = "fan@example.com";
 
     @Test
     void paymentSucceedsWhenFailureRateIsZero() {
-        PaymentResult result = gatewayWithFailureRate(0.0).charge(1L, AMOUNT, "1");
+        PaymentResult result = gatewayWithFailureRate(0.0).startPayment(1L, AMOUNT, EMAIL, "1");
 
         assertThat(result.success()).isTrue();
         assertThat(result.reference()).startsWith("MOCK-");
@@ -23,7 +24,7 @@ class MockPaymentGatewayTest {
 
     @Test
     void paymentFailsWhenFailureRateIsOneHundredPercent() {
-        PaymentResult result = gatewayWithFailureRate(1.0).charge(1L, AMOUNT, "1");
+        PaymentResult result = gatewayWithFailureRate(1.0).startPayment(1L, AMOUNT, EMAIL, "1");
 
         assertThat(result.success()).isFalse();
         assertThat(result.reference()).isNull();
@@ -32,28 +33,28 @@ class MockPaymentGatewayTest {
 
     @Test
     void sameIdempotencyKeyAlwaysReturnsTheFirstResult() {
-        PaymentGateway gateway = gatewayWithFailureRate(0.5);
+        MockPaymentGateway gateway = gatewayWithFailureRate(0.5);
 
         // Many keys, so that both successes and failures are covered.
         for (long bookingId = 1; bookingId <= 50; bookingId++) {
             String key = String.valueOf(bookingId);
-            PaymentResult first = gateway.charge(bookingId, AMOUNT, key);
+            PaymentResult first = gateway.startPayment(bookingId, AMOUNT, EMAIL, key);
 
             for (int i = 0; i < 10; i++) {
-                assertThat(gateway.charge(bookingId, AMOUNT, key)).isEqualTo(first);
+                assertThat(gateway.startPayment(bookingId, AMOUNT, EMAIL, key)).isEqualTo(first);
             }
         }
     }
 
     @Test
     void differentIdempotencyKeysAreChargedSeparately() {
-        PaymentGateway gateway = gatewayWithFailureRate(0.0);
+        MockPaymentGateway gateway = gatewayWithFailureRate(0.0);
 
-        assertThat(gateway.charge(1L, AMOUNT, "1").reference())
-                .isNotEqualTo(gateway.charge(2L, AMOUNT, "2").reference());
+        assertThat(gateway.startPayment(1L, AMOUNT, EMAIL, "1").reference())
+                .isNotEqualTo(gateway.startPayment(2L, AMOUNT, EMAIL, "2").reference());
     }
 
-    private static PaymentGateway gatewayWithFailureRate(double failureRate) {
+    private static MockPaymentGateway gatewayWithFailureRate(double failureRate) {
         // Zero delay keeps the tests fast
         return new MockPaymentGateway(new MockPaymentProperties(failureRate, Duration.ZERO, Duration.ZERO));
     }

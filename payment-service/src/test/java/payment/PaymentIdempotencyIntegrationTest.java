@@ -78,7 +78,7 @@ class PaymentIdempotencyIntegrationTest {
         Payment afterFirst = paymentRepository.findByBookingId(BOOKING_ID).orElseThrow();
         listener.onBookingRequested(request);
 
-        verify(paymentGateway, times(1)).charge(any(), any(), any());
+        verify(paymentGateway, times(1)).startPayment(any(), any(), any(), any());
         assertThat(paymentRepository.findAll()).singleElement().satisfies(payment -> {
             assertThat(payment.getStatus()).isIn(PaymentStatus.SUCCEEDED, PaymentStatus.FAILED);
             assertThat(payment.getStatus()).isEqualTo(afterFirst.getStatus());
@@ -97,7 +97,7 @@ class PaymentIdempotencyIntegrationTest {
 
         listener.onBookingRequested(request());
 
-        verify(paymentGateway).charge(BOOKING_ID, AMOUNT, "100");
+        verify(paymentGateway).startPayment(BOOKING_ID, AMOUNT, "fan@example.com", "100");
         assertThat(paymentRepository.findAll()).singleElement()
                 .satisfies(payment -> assertThat(payment.isCompleted()).isTrue());
         assertThat(outboxRepository.count()).isEqualTo(1);
@@ -109,7 +109,7 @@ class PaymentIdempotencyIntegrationTest {
         doAnswer(call -> {
             inTransaction.set(TransactionSynchronizationManager.isActualTransactionActive());
             return call.callRealMethod();
-        }).when(paymentGateway).charge(any(), any(), any());
+        }).when(paymentGateway).startPayment(any(), any(), any(), any());
 
         listener.onBookingRequested(request());
 

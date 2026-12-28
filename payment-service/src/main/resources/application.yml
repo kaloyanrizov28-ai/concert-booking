@@ -1,3 +1,6 @@
+server:
+  port: 8083
+
 spring:
   application:
     name: payment-service
@@ -24,6 +27,18 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
 
 payment:
+  # mock: pays instantly, needs nothing else. stripe: Stripe Checkout in test mode.
+  provider: mock
+  stripe:
+    # Secrets come from the environment only. They may be empty while the provider is mock.
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    success-url: http://localhost:8083/checkout-success.html
+    cancel-url: http://localhost:8083/checkout-cancel.html
+    # How long the customer can pay. Stripe allows 30m to 24h; one minute more leaves room for retries,
+    # so the minimum here is 31m. booking.hold-duration in booking-service must be LONGER (e.g. 37m),
+    # otherwise a customer can still pay for seats that were already released, and has to be refunded.
+    session-ttl: 32m
   outbox:
     poll-publishing-interval: PT0.5S
   mock:

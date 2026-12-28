@@ -2,6 +2,7 @@ package payment.outbox;
 
 import com.kaloyan.events.Topics;
 import com.kaloyan.events.payment.PaymentFailed;
+import com.kaloyan.events.payment.PaymentSessionCreated;
 import com.kaloyan.events.payment.PaymentSucceeded;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -29,6 +30,11 @@ public class OutboxWriter {
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onPaymentFailed(PaymentFailed event) {
+        save(event.bookingId(), event);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    public void onPaymentSessionCreated(PaymentSessionCreated event) {
         save(event.bookingId(), event);
     }
 

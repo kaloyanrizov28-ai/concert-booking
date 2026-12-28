@@ -37,9 +37,10 @@ class BookingEventsListenerTest {
     private static final Instant NOW = Instant.parse("2027-07-01T10:00:00Z");
     private static final long BOOKING_ID = 100L;
     private static final String KEY = "100";
+    private static final String EMAIL = "fan@example.com";
     private static final BigDecimal AMOUNT = new BigDecimal("50.00");
     private static final BookingRequested REQUEST =
-            BookingRequested.of(BOOKING_ID, 7L, List.of(1L), "fan@example.com", AMOUNT);
+            BookingRequested.of(BOOKING_ID, 7L, List.of(1L), EMAIL, AMOUNT);
 
     @Mock private PaymentRepository paymentRepository;
     @Mock private ApplicationEventPublisher applicationEventPublisher;
@@ -73,11 +74,11 @@ class BookingEventsListenerTest {
     @Test
     void firstDelivery_chargesOnceAndStoresSuccess() {
         Payment payment = existingPayment(true);
-        when(paymentGateway.charge(BOOKING_ID, AMOUNT, KEY)).thenReturn(PaymentResult.success("REF-1"));
+        when(paymentGateway.startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY)).thenReturn(PaymentResult.success("REF-1"));
 
         listener.onBookingRequested(REQUEST);
 
-        verify(paymentGateway, times(1)).charge(BOOKING_ID, AMOUNT, KEY);
+        verify(paymentGateway, times(1)).startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY);
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
         assertThat(payment.getReference()).isEqualTo("REF-1");
         assertThat(payment.getCompletedAt()).isEqualTo(NOW);
@@ -91,7 +92,7 @@ class BookingEventsListenerTest {
     @Test
     void firstDelivery_declined_storesFailure() {
         Payment payment = existingPayment(true);
-        when(paymentGateway.charge(BOOKING_ID, AMOUNT, KEY)).thenReturn(PaymentResult.failure("Declined"));
+        when(paymentGateway.startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY)).thenReturn(PaymentResult.failure("Declined"));
 
         listener.onBookingRequested(REQUEST);
 
@@ -129,11 +130,11 @@ class BookingEventsListenerTest {
     @Test
     void duplicateOfProcessingPayment_chargesAgainWithTheSameKey() {
         Payment payment = existingPayment(false);
-        when(paymentGateway.charge(BOOKING_ID, AMOUNT, KEY)).thenReturn(PaymentResult.success("REF-1"));
+        when(paymentGateway.startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY)).thenReturn(PaymentResult.success("REF-1"));
 
         listener.onBookingRequested(REQUEST);
 
-        verify(paymentGateway).charge(BOOKING_ID, AMOUNT, KEY);
+        verify(paymentGateway).startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY);
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
         assertThat(publishedEvent()).isInstanceOf(PaymentSucceeded.class);
     }
@@ -141,7 +142,7 @@ class BookingEventsListenerTest {
     @Test
     void gatewayError_leavesPaymentProcessingAndPublishesNothing() {
         Payment payment = existingPayment(true);
-        when(paymentGateway.charge(BOOKING_ID, AMOUNT, KEY)).thenThrow(new RuntimeException("timeout"));
+        when(paymentGateway.startPayment(BOOKING_ID, AMOUNT, EMAIL, KEY)).thenThrow(new RuntimeException("timeout"));
 
         assertThatThrownBy(() -> listener.onBookingRequested(REQUEST)).hasMessage("timeout");
 

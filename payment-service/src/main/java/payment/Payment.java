@@ -2,6 +2,7 @@ package payment;
 
 import jakarta.persistence.*;
 import payment.gateway.PaymentResult;
+import payment.gateway.PendingCheckout;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -33,6 +34,23 @@ public class Payment {
 
     private Instant completedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private PaymentProvider provider = PaymentProvider.MOCK;
+
+    @Column(unique = true)
+    private String providerSessionId;
+
+    @Column(length = 2048)
+    private String checkoutUrl;
+
+    // Set before the session exists, see planCheckout.
+    private Instant expiresAt;
+
+    private String paymentIntentId;
+
+    private Instant refundedAt;
+
     @Version
     private Long version;
 
@@ -50,8 +68,50 @@ public class Payment {
         this.completedAt = now;
     }
 
+    /** Remembers the expiry that the provider will be asked for, so that a retry can ask for the same one. */
+    public void planCheckout(Instant expiresAt) {
+        requireStatus(PaymentStatus.PROCESSING);
+        this.expiresAt = expiresAt;
+    }
+
+    public void awaitCustomer(PendingCheckout checkout) {
+        requireStatus(PaymentStatus.PROCESSING);
+        this.status = PaymentStatus.AWAITING_CUSTOMER;
+        this.provider = PaymentProvider.STRIPE;
+        this.providerSessionId = checkout.sessionId();
+        this.checkoutUrl = checkout.checkoutUrl();
+        this.expiresAt = checkout.expiresAt();
+    }
+
+    public void checkoutPaid(String paymentIntentId, Instant now) {
+        requireStatus(PaymentStatus.AWAITING_CUSTOMER);
+        this.paymentIntentId = paymentIntentId;
+        complete(PaymentResult.success(paymentIntentId), now);
+    }
+
+    public void checkoutFailed(String reason, Instant now) {
+        requireStatus(PaymentStatus.AWAITING_CUSTOMER);
+        complete(PaymentResult.failure(reason), now);
+    }
+
+    public void refunded(Instant now) {
+        requireStatus(PaymentStatus.SUCCEEDED);
+        this.status = PaymentStatus.REFUNDED;
+        this.refundedAt = now;
+    }
+
+    private void requireStatus(PaymentStatus expected) {
+        if (status != expected) {
+            throw new IllegalStateException(
+                    "Payment for booking " + bookingId + " is " + status + ", expected " + expected);
+        }
+    }
+
     public boolean isCompleted() {
-        return status != PaymentStatus.PROCESSING;
+        return switch (status) {
+            case PROCESSING, AWAITING_CUSTOMER -> false;
+            case SUCCEEDED, FAILED, REFUNDED -> true;
+        };
     }
 
     public Long getId() { return id; }
@@ -62,4 +122,10 @@ public class Payment {
     public String getFailureReason() { return failureReason; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getCompletedAt() { return completedAt; }
+    public PaymentProvider getProvider() { return provider; }
+    public String getProviderSessionId() { return providerSessionId; }
+    public String getCheckoutUrl() { return checkoutUrl; }
+    public Instant getExpiresAt() { return expiresAt; }
+    public String getPaymentIntentId() { return paymentIntentId; }
+    public Instant getRefundedAt() { return refundedAt; }
 }

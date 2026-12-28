@@ -184,8 +184,8 @@ class PaymentKafkaIntegrationTest {
         }
         assertThat(outboxRows()).hasSize(2);
         assertThat(payment().getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-        verify(paymentGateway, times(1)).charge(eq(bookingId), any(), eq(key));
-        verify(paymentGateway, times(1)).charge(eq(bookingId), any(), any());
+        verify(paymentGateway, times(1)).startPayment(eq(bookingId), any(), any(), eq(key));
+        verify(paymentGateway, times(1)).startPayment(eq(bookingId), any(), any(), any());
     }
 
     /**
@@ -201,12 +201,12 @@ class PaymentKafkaIntegrationTest {
                 throw new RuntimeException("Connection lost after the charge");
             }
             return result;
-        }).when(paymentGateway).charge(eq(bookingId), any(), any());
+        }).when(paymentGateway).startPayment(eq(bookingId), any(), any(), any());
 
         publish(request());
 
         eventually().untilAsserted(() -> assertThat(outboxRows()).hasSize(1));
-        verify(paymentGateway, times(2)).charge(eq(bookingId), any(), eq(key));
+        verify(paymentGateway, times(2)).startPayment(eq(bookingId), any(), any(), eq(key));
         assertThat(payment().getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
         assertThat(payment().getReference()).isEqualTo(firstCharge.get().reference());
     }
